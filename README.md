@@ -11,6 +11,8 @@ foot.ini wins:
 include=~/.config/foot/kosm.ini
 ```
 
+`kosm doctor` checks that the `foot` command is installed and that `foot.ini` holds that line.
+
 `from(theme)` fills `colors_dark`, the theme foot starts with: foreground and background from
 the theme's roles, `alpha` from the theme's `background_alpha`, `regular0`
 to `regular7` from the wheel and `bright0` to `bright7` one `lightness.bright` step brighter, `urls` from the link role.

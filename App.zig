@@ -109,6 +109,18 @@ const section_order = [_][]const u8{
     "mouse_bindings",
 };
 
+/// What `kosm doctor` checks: the `foot` command, and foot.ini including `file`.
+pub fn checkup(self: App) kosm.Checkup {
+    return .{
+        .program = .{ .command = "foot" },
+        .includes = kosm.keep(kosm.Checkup.Include, &.{.{
+            .file = "~/.config/foot/foot.ini",
+            .line = kosm.keepPrint("include={s}", .{self.file}),
+            .matches = kosm.keep([]const u8, &.{kosm.keepPrint("include = {s}", .{self.file})}),
+        }}),
+    };
+}
+
 /// Writes every set option to `file`, then the extras. foot reads its config only at start,
 /// so running terminals keep their settings until restarted.
 pub fn apply(self: App, output: *kosm.Output) !void {
@@ -353,4 +365,12 @@ test "a value foot would cut at a comment fails" {
     const app: App = .{ .bell = .{ .command = "notify-send bell # loud" } };
     try testing.expectError(error.UnsupportedValue, app.apply(&fixture.output));
     try testing.expect(std.mem.indexOf(u8, fixture.diagnostics.message(), "comment") != null);
+}
+
+test "checkup names foot.ini's include of the file" {
+    const default = (App{}).checkup();
+    try testing.expectEqualStrings("~/.config/foot/foot.ini", default.includes[0].file);
+    try testing.expect(default.includes[0].isIn("include=~/.config/foot/kosm.ini\n[main]\n"));
+    try testing.expect(default.includes[0].isIn("include = ~/.config/foot/kosm.ini\n"));
+    try testing.expect(!default.includes[0].isIn("# include=~/.config/foot/kosm.ini\n"));
 }
